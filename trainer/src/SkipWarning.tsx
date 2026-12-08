@@ -27,7 +27,6 @@ export function SkipWarning({ skippedIds, onConfirm, onCancel }: SkipWarningProp
           padding: 24,
           borderRadius: 8,
           maxWidth: 400,
-          boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
         }}
       >
         <h3 style={{ marginTop: 0 }}>Не все задания заполнены</h3>
@@ -39,20 +38,8 @@ export function SkipWarning({ skippedIds, onConfirm, onCancel }: SkipWarningProp
         </ul>
         <p>Завершить попытку всё равно?</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-          <button
-            type="button"
-            onClick={onCancel}
-            style={{ padding: "8px 16px", cursor: "pointer" }}
-          >
-            Отмена
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            style={{ padding: "8px 16px", cursor: "pointer", fontWeight: "bold" }}
-          >
-            Завершить
-          </button>
+          <button type="button" onClick={onCancel}>Отмена</button>
+          <button type="button" onClick={onConfirm}>Завершить</button>
         </div>
       </div>
     </div>

@@ -1,6 +1,4 @@
-import type { TrainingSet, Answer } from "./domain";
-
-const API_BASE = "http://localhost:3001";
+import type { TrainingSet, Answer, Task } from "./domain";
 
 export type ApiSet = { id: string; title: string; taskCount: number };
 export type ApiAttempt = {
@@ -8,6 +6,7 @@ export type ApiAttempt = {
   setId: string;
   status: "in-progress" | "submitted";
   answers: Answer[];
+  tasks?: Task[];
 };
 export type ApiResult = {
   attemptId: string;
@@ -23,6 +22,10 @@ export type ResultItem = {
   maxScore: number;
   feedback?: string;
 };
+export type AvailableSets = {
+  sets: ApiSet[];
+  currentAttemptId: string | null;
+};
 
 async function checkResponse(response: Response): Promise<unknown> {
   if (!response.ok) {
@@ -31,39 +34,68 @@ async function checkResponse(response: Response): Promise<unknown> {
   return response.json();
 }
 
-export async function fetchSets(): Promise<ApiSet[]> {
-  const response = await fetch(`${API_BASE}/api/sets`);
-  return (await checkResponse(response)) as ApiSet[];
+export async function fetchAvailableSets(
+  apiBase: string,
+  accessCode: string
+): Promise<AvailableSets> {
+  const response = await fetch(`${apiBase}/api/available-sets`, {
+    headers: { "X-Access-Code": accessCode },
+  });
+  return (await checkResponse(response)) as AvailableSets;
 }
 
-export async function fetchSetById(id: string): Promise<TrainingSet> {
-  const response = await fetch(`${API_BASE}/api/sets/${id}`);
+export async function fetchSetById(
+  apiBase: string,
+  id: string,
+  accessCode: string
+): Promise<TrainingSet> {
+  const response = await fetch(`${apiBase}/api/sets/${id}`, {
+    headers: { "X-Access-Code": accessCode },
+  });
   return (await checkResponse(response)) as TrainingSet;
 }
 
-export async function createAttempt(setId: string): Promise<ApiAttempt> {
-  const response = await fetch(`${API_BASE}/api/attempts`, {
+export async function createAttempt(
+  apiBase: string,
+  setId: string,
+  accessCode: string
+): Promise<ApiAttempt> {
+  const response = await fetch(`${apiBase}/api/attempts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Access-Code": accessCode,
+    },
     body: JSON.stringify({ setId }),
   });
   return (await checkResponse(response)) as ApiAttempt;
 }
 
-export async function fetchAttempt(id: string): Promise<ApiAttempt> {
-  const response = await fetch(`${API_BASE}/api/attempts/${id}`);
+export async function fetchAttempt(
+  apiBase: string,
+  id: string,
+  accessCode: string
+): Promise<ApiAttempt> {
+  const response = await fetch(`${apiBase}/api/attempts/${id}`, {
+    headers: { "X-Access-Code": accessCode },
+  });
   return (await checkResponse(response)) as ApiAttempt;
 }
 
 export async function saveAnswer(
+  apiBase: string,
   attemptId: string,
-  answer: Answer
+  answer: Answer,
+  accessCode: string
 ): Promise<ApiAttempt> {
   const response = await fetch(
-    `${API_BASE}/api/attempts/${attemptId}/answers/${answer.taskId}`,
+    `${apiBase}/api/attempts/${attemptId}/answers/${answer.taskId}`,
     {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Access-Code": accessCode,
+      },
       body: JSON.stringify(answer),
     }
   );
@@ -71,31 +103,50 @@ export async function saveAnswer(
 }
 
 export async function deleteAnswer(
+  apiBase: string,
   attemptId: string,
-  taskId: string
+  taskId: string,
+  accessCode: string
 ): Promise<ApiAttempt> {
   const response = await fetch(
-    `${API_BASE}/api/attempts/${attemptId}/answers/${taskId}`,
-    { method: "DELETE" }
+    `${apiBase}/api/attempts/${attemptId}/answers/${taskId}`,
+    {
+      method: "DELETE",
+      headers: { "X-Access-Code": accessCode },
+    }
   );
   return (await checkResponse(response)) as ApiAttempt;
 }
 
-export async function submitAttempt(attemptId: string): Promise<ApiResult> {
+export async function submitAttempt(
+  apiBase: string,
+  attemptId: string,
+  accessCode: string
+): Promise<ApiResult> {
   const response = await fetch(
-    `${API_BASE}/api/attempts/${attemptId}/submit`,
+    `${apiBase}/api/attempts/${attemptId}/submit`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Access-Code": accessCode,
+      },
       body: JSON.stringify({}),
     }
   );
   return (await checkResponse(response)) as ApiResult;
 }
 
-export async function fetchResult(attemptId: string): Promise<ApiResult> {
+export async function fetchResult(
+  apiBase: string,
+  attemptId: string,
+  accessCode: string
+): Promise<ApiResult> {
   const response = await fetch(
-    `${API_BASE}/api/attempts/${attemptId}/result`
+    `${apiBase}/api/attempts/${attemptId}/result`,
+    {
+      headers: { "X-Access-Code": accessCode },
+    }
   );
   return (await checkResponse(response)) as ApiResult;
 }
