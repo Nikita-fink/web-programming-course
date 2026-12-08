@@ -1,64 +1,58 @@
-import React from "react";
-import { Task, Answer, Action } from "./types";
-import { getAnswerForTask } from "./logic"; // ← было из "../types", а нужно из "./logic"
+import type { TrainingSet } from "./domain";
+import type { ApiResult } from "./api";
 
 type OverviewProps = {
-  tasks: Task[];
-  answers: Answer[];
-  dispatch: React.Dispatch<Action>;
-  isSubmitted: boolean;
+  set: TrainingSet;
+  result: ApiResult;
+  onRestart: () => void;
 };
 
-export function Overview({ tasks, answers, dispatch, isSubmitted }: OverviewProps) {
+export function Overview({ set, result, onRestart }: OverviewProps) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-      {tasks.map((task) => {
-        const answer = getAnswerForTask(answers, task.id);
-        const isAnswered = !!answer;
-
-        return (
-          <div
-            key={task.id}
-            style={{
-              padding: "12px",
-              border: "1px solid #e0e0e0",
-              borderRadius: "6px",
-              background: isAnswered ? "#e8f5e9" : "#fff",
-              opacity: isSubmitted ? 0.7 : 1,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <strong>{task.id}</strong>
-              <span style={{ fontSize: "0.9em", color: isAnswered ? "#2e7d32" : "#f57c00" }}>
-                {isAnswered ? "✅ Заполнено" : "⚠️ Пропущено"}
-              </span>
-            </div>
-
-            <div style={{ fontSize: "0.9em", color: "#555", minHeight: "20px" }}>
-              {task.kind === "single-choice"
-                ? answer?.kind === "single-choice"
-                  ? `Выбрано: ${task.options?.find(o => o.id === answer.optionId)?.text || "неизвестно"}`
-                  : "Нет ответа"
-                : answer?.kind === "short-text"
-                ? `Текст: "${answer.text.length > 30 ? answer.text.substring(0, 30) + "..." : answer.text}"`
-                : "Нет ответа"}
-            </div>
-
-            {!isSubmitted && isAnswered && (
-              <button
-                onClick={() => dispatch({ type: "CLEAR_ANSWER", taskId: task.id })}
-                style={{
-                  marginTop: "10px", padding: "4px 10px", fontSize: "0.85em",
-                  cursor: "pointer", background: "#ffebee", color: "#c62828",
-                  border: "1px solid #ef9a9a", borderRadius: "4px",
-                }}
-              >
-                Очистить
-              </button>
-            )}
-          </div>
-        );
-      })}
+    <div>
+      <h2>Попытка завершена</h2>
+      <p>
+        Статус: <strong>{result.status}</strong>
+      </p>
+      <p>
+        Результат:{" "}
+        {result.score !== null ? (
+          `${result.score} из ${result.maxScore}`
+        ) : (
+          <em>Ожидание проверки</em>
+        )}
+      </p>
+      <h3>Ваши ответы:</h3>
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {result.items.map((item) => {
+          const task = set.tasks.find((t) => t.id === item.taskId);
+          return (
+            <li
+              key={item.taskId}
+              style={{
+                padding: 12,
+                marginBottom: 8,
+                border: "1px solid #ddd",
+                borderRadius: 4,
+              }}
+            >
+              <strong>{task?.id || item.taskId}</strong> ({task?.topic})
+              <div style={{ marginLeft: 16, marginTop: 4, color: "#555" }}>
+                Статус: {item.status}
+                {item.score !== null && ` (${item.score}/${item.maxScore})`}
+                {item.feedback && ` — ${item.feedback}`}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        onClick={onRestart}
+        style={{ marginTop: 16, padding: "12px 24px", fontSize: "1em", cursor: "pointer" }}
+      >
+        Начать новую попытку
+      </button>
     </div>
   );
 }

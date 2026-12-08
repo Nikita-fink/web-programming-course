@@ -1,52 +1,73 @@
-import React from "react";
-import { Task, Answer, Action } from "./types";
+import type { Task, Answer } from "./domain";
 import { TaskCard } from "./TaskCard";
 
 type TaskListProps = {
   task: Task;
-  answer?: Answer;
-  dispatch: React.Dispatch<Action>;
-  isSubmitted: boolean;
+  answer: Answer | undefined;
+  onAnswerChange: (answer: Answer) => void;
   onPrev: () => void;
   onNext: () => void;
   onFinish: () => void;
   canGoPrev: boolean;
   canGoNext: boolean;
+  currentIndex: number;
+  total: number;
+  loading: boolean;
 };
 
 export function TaskList({
   task,
   answer,
-  dispatch,
-  isSubmitted,
+  onAnswerChange,
   onPrev,
   onNext,
   onFinish,
   canGoPrev,
   canGoNext,
+  currentIndex,
+  total,
+  loading,
 }: TaskListProps) {
   return (
     <div>
-      <TaskCard
-        task={task}
-        answer={answer}
-        dispatch={dispatch}
-        isSubmitted={isSubmitted}
-      />
-
+      <h2>
+        Задание {currentIndex + 1} из {total}
+      </h2>
+      <TaskCard task={task} answer={answer} onChange={onAnswerChange} />
       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-        <button type="button" onClick={onPrev} disabled={!canGoPrev || isSubmitted}>
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={!canGoPrev || loading}
+          style={{ padding: "8px 16px", cursor: canGoPrev && !loading ? "pointer" : "not-allowed" }}
+        >
           ← Назад
         </button>
-        <button type="button" onClick={onNext} disabled={!canGoNext || isSubmitted}>
-          Вперёд →
-        </button>
-        {!isSubmitted && !canGoNext && (
-          <button type="button" onClick={onFinish}>
+        {canGoNext ? (
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={loading}
+            style={{ padding: "8px 16px", cursor: !loading ? "pointer" : "not-allowed" }}
+          >
+            Далее →
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onFinish}
+            disabled={loading}
+            style={{
+              padding: "8px 16px",
+              cursor: !loading ? "pointer" : "not-allowed",
+              fontWeight: "bold",
+            }}
+          >
             Завершить
           </button>
         )}
       </div>
+      {loading && <p style={{ color: "#666", marginTop: 8 }}>Сохранение...</p>}
     </div>
   );
 }
